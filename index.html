@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Queen</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            transition: background 1s ease;
+        }
+
+        /* Background Base Image Layer */
+        #main-bg {
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: url('img.png') no-repeat center center;
+            background-size: contain;
+            z-index: 1;
+        }
+
+        #canvas-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #canvas { transform-origin: center; pointer-events: auto; }
+
+        /* UI Layers */
+        #content-layer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            display: none;
+        }
+
+        .active { display: block; animation: fadeIn 0.5s ease; }
+
+        /* Typewriter Text - HIDDEN BY DEFAULT */
+        #text-box {
+            position: fixed;
+            top: 80px; /* Adjusted so it's visible on mobile above the tree */
+            width: 90%;
+            left: 5%;
+            z-index: 11;
+            pointer-events: none;
+            text-align: center;
+            display: none; 
+        }
+
+        #code {
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.8;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .c1 { color: #c01616; } .c2 { color: #ff4757; } .c3 { color: #ff02fb; } .c4 { color: #ae12c2; }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 10px 5px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .btn-yes { background: #ff4d6d; color: white; width: 80%; }
+        .btn-no { background: #333; color: white; }
+        
+        .quiz-option { 
+            display: block; width: 100%; background: #f8f9fa; 
+            border: 1px solid #ddd; border-radius: 12px; font-size: 0.9rem;
+        }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 15px 0; }
+        .polaroid { background: white; padding: 8px 8px 18px 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .polaroid img { width: 100%; height: 140px; object-fit: contain; display: block; background: #fff; }
+        .polaroid p { font-size: 10px; margin-top: 5px; color: #333; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="main-bg"></div>
+    <audio id="myAudio" loop><source src="s.mp3" type="audio/mp3" /></audio>
+
+    <!-- Hidden text box that appears after animation -->
+    <div id="text-box">
+        <div id="code">
+            <span class="c1">My Beautiful Sweetheart 💞</span><br>
+            <span class="c2">Happiest Birthday to you🤗</span><br>
+            <span class="c4">May God bless you💌</span><br>
+            <span class="c1">Always be happy💕</span><br>
+            <span class="c2">I love you ❤️</span><br>
+            <span class="c1">Dr.Jerry 🥰💘</span><br>
+            <span class="c3">My Special Person❤️😁</span><br>
+            <button class="btn-yes" id="btn-show-gifts" style="display:none; margin-top: 15px; pointer-events: auto; width: auto;" onclick="openGifts()">SEE MY GIFTS →</button>
+        </div>
+    </div>
+
+    <div id="canvas-wrapper">
+        <canvas id="canvas" width="1100" height="680" style="display:none;"></canvas>
+    </div>
+
+    <div id="content-layer">
+        <!-- Step 1: The Question -->
+        <div class="container active" id="page-q">
+            <img src="https://media.tenor.com/wKP-p_HtfOoAAAAi/bubu-dudu.gif" width="140" alt="Cute Teddies">
+            <h1 id="question-text" style="font-size: 1.5rem; margin-top: 10px;">Will you be mine? 🫣</h1>
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn-yes" onclick="startEverything()">YES</button>
+                <button class="btn-no" id="no-btn" onmouseover="moveButton()" onclick="moveButton()">NO</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Gifts Hub -->
+        <div class="container" id="page-gifts">
+            <h1 style="font-size: 1.3rem;">Birthday Gifts For You 🎁</h1>
+            <button class="quiz-option" onclick="showPage('page-letter')">✉️ A Letter For You</button>
+            <button class="quiz-option" onclick="showPage('page-quiz')">🧩 A Tiny Quiz</button>
+            <button class="quiz-option" onclick="showPage('page-gallery')">📸 Our Memories</button>
+            <button class="btn-yes" onclick="showPage('page-video')" style="width:100%">THE FINAL SURPRISE ❤️</button>
+        </div>
+
+        <div class="container" id="page-letter">
+            <h2>Letter From my heart 💌</h2>
+            <div style="text-align: left; background: #fff5f7; padding: 15px; border-radius: 15px; font-size: 0.9rem; color: #444;">
+                My Dearest Rutuuu...<br><br>
+                Every day I wake up and think about youu.. having you is a blessing. Listening your voice is the best part of my day. You are always a last thought of my day...<br><br>
+                Happy Birthday, Love! ❤️
+            </div>
+            <button class="quiz-option" onclick="showPage('page-gifts')">← BACK</button>
+        </div>
+
+        <div class="container" id="page-quiz">
+            <h2>Quick Quiz 😁</h2>
+            <button class="quiz-option" onclick="alert('Correct! ❤️')">I Love You More 🫶</button>
+            <button class="quiz-option" onclick="alert('Try again... 😜')">You Love Me More 💝</button>
+            <button class="quiz-option" onclick="showPage('page-gifts')">← BACK</button>
+        </div>
+
+        <div class="container" id="page-gallery">
+            <h2>Memories 📸</h2>
+            <div class="gallery-grid">
+                <div class="polaroid"><img src="3.jpeg" alt="1"><p>Moments</p></div>
+                <div class="polaroid"><img src="4.jpeg" alt="2"><p>Beautiful</p></div>
+                <div class="polaroid"><img src="2.jpeg" alt="3"><p>Forever</p></div>
+                <div class="polaroid"><img src="1.jpeg" alt="4"><p>Together</p></div>
+            </div>
+            <button class="quiz-option" onclick="showPage('page-gifts')">← BACK</button>
+        </div>
+
+        <div class="container" id="page-video">
+            <h1 style="font-size: 1.2rem;">My Forever 💍</h1>
+            <video id="final-video" width="100%" controls playsinline webkit-playsinline style="border-radius: 10px; margin-top: 10px;">
+                <source src="your-video.mp4" type="video/mp4">
+            </video> 
+            <button class="quiz-option" onclick="showPage('page-gifts')">← BACK</button>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-1.7.1.min.js"></script>
+    
+    <!-- Jscex Logic Bundled -->
+    <script type="text/javascript">
+        (function(){var b={DEBUG:1,INFO:2,WARN:3,ERROR:4},d=function(){this.level=b.WARN};d.prototype={log:function(a){try{console.log(a)}catch(b){}},debug:function(a){this.level<=b.DEBUG&&this.log(a)},info:function(a){this.level<=b.INFO&&this.log(a)},warn:function(a){this.level<=b.WARN&&this.log(a)},error:function(a){this.level<=b.ERROR&&this.log(a)}};var e=function(a){var b=[],c;for(c in a)b.push(c);return b},c=function(a){a._forInKeys=e;a.Logging={Logger:d,Level:b};a.logger=new d;a.modules={};a.binders={};a.builders={}};c(window.Jscex = window.Jscex || {});})();
+        (function(){var j=function(){};j.prototype={Loop:function(b,c,a,d){return{next:function(e,i){var f=function(b){a.next(e,function(a,e){if(a=="normal"||a=="continue")g(b);else if(a=="throw"||a=="return")i(a,e);else if(a=="break")i("normal");else throw Error('Invalid type for "Loop": '+a);})},g=function(a){try{c&&!a&&c.call(e),!b||b.call(e)?f(!1):i("normal")}catch(d){i("throw",d)}};d?f(!0):g(!0)}}},Delay:function(b){return{next:function(c,a){try{b.call(c).next(c,a)}catch(d){a("throw",d)}}}},Combine:function(b,c){return{next:function(a,d){b.next(a,function(b,i,f){if(b=="normal")try{c.next(a,d)}catch(g){d("throw",g)}else d(b,i,f)})}}},Return:function(b){return{next:function(c,a){a("return",b)}}},Normal:function(){return{next:function(b,c){c("normal")}}},Break:function(){return{next:function(b,c){c("break")}}},Continue:function(){return{next:function(b,c){c("continue")}}},Throw:function(b){return{next:function(c,a){a("throw",b)}}},Try:function(b,c,a){return{next:function(d,e){b.next(d,function(b,f,g){if(b!="throw"||!c)a?a.next(d,function(a,c,d){a=="normal"?e(b,f,g):e(a,c,d)}):e(b,f,g);else if(c){var h;try{h=c.call(d,f)}catch(j){a?a.next(d,function(a,b,c){a=="normal"?e("throw",j):e(a,b,c)}):e("throw",j)}h&&h.next(d,function(b,c,f){b=="throw"?a?a.next(d,function(a,d,g){a=="normal"?e(b,c,f):e(a,d,g)}):e(b,c,f):a?a.next(d,function(a,d,g){a=="normal"?e(b,c,f):e(a,d,g)}):e(b,c,f)})}else a.next(d,function(a,c,d){a=="normal"?e(b,f,g):e(a,c,d)})})}}}};Jscex.BuilderBase=j;Jscex.modules.builderbase=!0;})();
+        (function(){var k=function(){};k.prototype={isCancellation:!0,message:"The task has been cancelled."};var j=function(b){if(!b.modules.async){var e=function(a){this.id=++__jscex__async__taskIdSeed;this._delegate=a;this._listeners={};this.status="ready"};e.prototype={start:function(){if(this.status!="ready")throw Error('Task can only be started in "ready" status.');this.status="running";this._delegate(this)},complete:function(a,f){if(this.status!="running")throw Error('The "complete" method can only be called in "running" status.');var c=this._listeners;delete this._listeners;if(a=="success")this.result=f,this.status="succeeded",this._notify("success",c.success);else if(a=="failure")this.error=f,this.status=f.isCancellation?"canceled":"faulted",this._notify("failure",c.failure);this._notify("complete",c.complete)},_notify:function(a,f){if(f)for(var c=0;c<f.length;c++)try{f[c](this)}catch(i){}},addEventListener:function(a,b){this._listeners&&(this._listeners[a]||(this._listeners[a]=[]),this._listeners[a].push(b))}};e.create=function(a){return new e(a)};e.isTask=function(b){return typeof b.start==="function"};var h=function(){};h.prototype={Start:function(a,b){return e.create(function(c){b.next(a,function(a,b){if(a=="normal"||a=="return")c.complete("success",b);else if(a=="throw")c.complete("failure",b);})})},Bind:function(a,b){return{next:function(c,e){var d=function(a){if(a.error)e("throw",a.error);else{var d;try{d=b.call(c,a.result)}catch(h){e("throw",h);return}d.next(c,e)}};a.status=="ready"?(a.addEventListener("complete",d),a.start()):a.status=="running"?a.addEventListener("complete",d):d(a)}}}};for(var g in b.BuilderBase.prototype)h.prototype[g]=b.BuilderBase.prototype[g];b.Async={Task:e,AsyncBuilder:h};b.builders.async=new h;b.modules.async=!0}};window.__jscex__async__taskIdSeed=0;j(Jscex);})();
+
+        /* Typewriter Plugin */
+        (function($){$.fn.typewriter=function(){this.each(function(){var $ele=$(this),str=$ele.html(),progress=0;$ele.html('');var timer=setInterval(function(){var current=str.substr(progress,1);if(current=='<'){progress=str.indexOf('>',progress)+1}else{progress++}$ele.html(str.substring(0,progress));if(progress>=str.length){clearInterval(timer);$("#btn-show-gifts").fadeIn()}},40)});return this}})(jQuery);
+
+        /* Tree Engine */
+        (function(window){
+            function random(min,max){return min+Math.floor(Math.random()*(max-min+1))}
+            function bezier(cp,t){var p1=cp[0].mul((1-t)*(1-t));var p2=cp[1].mul(2*t*(1-t));var p3=cp[2].mul(t*t);return p1.add(p2).add(p3)}
+            function inheart(x,y,r){var z=((x/r)*(x/r)+(y/r)*(y/r)-1)*((x/r)*(x/r)+(y/r)*(y/r)-1)*((x/r)*(x/r)+(y/r)*(y/r)-1)-(x/r)*(x/r)*(y/r)*(y/r)*(y/r);return z<0}
+            Point=function(x,y){this.x=x||0;this.y=y||0};Point.prototype={clone:function(){return new Point(this.x,this.y)},add:function(o){return new Point(this.x+o.x,this.y+o.y)},mul:function(n){return new Point(this.x*n,this.y*n)}};
+            Heart=function(){var pts=[],x,y,t;for(var i=10;i<30;i+=0.2){t=i/Math.PI;x=16*Math.pow(Math.sin(t),3);y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);pts.push(new Point(x,y))}this.points=pts;this.length=pts.length};Heart.prototype={get:function(i,s){return this.points[i].mul(s||1)}};
+            Seed=function(tree,pt,s,c){this.tree=tree;this.heart={point:pt,scale:s||1,color:c,figure:new Heart()}};
+            Seed.prototype={draw:function(){var ctx=this.tree.ctx,h=this.heart;ctx.save();ctx.fillStyle=h.color;ctx.translate(h.point.x,h.point.y);ctx.beginPath();for(var i=0;i<h.figure.length;i++){var p=h.figure.get(i,h.scale);ctx.lineTo(p.x,-p.y)}ctx.fill();ctx.restore()},canScale:function(){return this.heart.scale>0.2},scale:function(s){this.tree.ctx.clearRect(0,0,1100,680);this.heart.scale*=s;this.draw()}};
+            Tree=function(canvas,w,h,opt){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.width=w;this.height=h;this.opt=opt||{};this.initSeed();this.branchs=[];this.addBranchs(this.opt.branch||[]);this.initBloom()};
+            Tree.prototype={initSeed:function(){var s=this.opt.seed||{};this.seed=new Seed(this,new Point(s.x,s.y),s.scale,s.color)},addBranchs:function(b){for(var i=0;i<b.length;i++){var x=b[i];this.branchs.push(new Branch(this,new Point(x[0],x[1]),new Point(x[2],x[3]),new Point(x[4],x[5]),x[6],x[7],x[8]))}},initBloom:function(){this.blooms=[];this.bloomsCache=[];var fig=this.seed.heart.figure;for(var i=0;i<700;i++){var x,y;while(true){x=random(20,1060);y=random(20,630);if(inheart(x-550,650-325-y,240)){this.bloomsCache.push(new Bloom(this,new Point(x,y),fig));break}}}},grow:function(){for(var i=0;i<this.branchs.length;i++){this.branchs[i].grow()}},flower:function(n){var b=this.bloomsCache.splice(0,n);for(var i=0;i<b.length;i++){this.blooms.push(b[i])}for(var j=0;j<this.blooms.length;j++){this.blooms[j].flower()}},canGrow:function(){return !!this.branchs.length},canFlower:function(){return !!this.blooms.length}};
+            Branch=function(t,p1,p2,p3,r,l,b){this.tree=t;this.p1=p1;this.p2=p2;this.p3=p3;this.radius=r;this.length=l;this.len=0;this.t=1/(l-1);this.branchs=b||[]};
+            Branch.prototype={grow:function(){if(this.len<=this.length){var p=bezier([this.p1,this.p2,this.p3],this.len*this.t);this.draw(p);this.len+=1;this.radius*=0.97}else{this.tree.branchs.splice(this.tree.branchs.indexOf(this),1);this.tree.addBranchs(this.branchs)}},draw:function(p){var ctx=this.tree.ctx;ctx.save();ctx.beginPath();ctx.fillStyle='#FFC0CB';ctx.arc(p.x,p.y,this.radius,0,2*Math.PI);ctx.fill();ctx.restore()}};
+            Bloom=function(t,p,f){this.tree=t;this.p=p;this.color='rgb(255,'+random(0,255)+','+random(0,255)+')';this.alpha=random(0.3,1);this.angle=random(0,360);this.scale=0.1;this.fig=f};
+            Bloom.prototype={flower:function(){this.draw();this.scale+=0.1;if(this.scale>1)this.tree.blooms.splice(this.tree.blooms.indexOf(this),1)},draw:function(){var ctx=this.tree.ctx;ctx.save();ctx.fillStyle=this.color;ctx.globalAlpha=this.alpha;ctx.translate(this.p.x,this.p.y);ctx.scale(this.scale,this.scale);ctx.rotate(this.angle);ctx.beginPath();for(var i=0;i<this.fig.length;i++){var p=this.fig.get(i,1);ctx.lineTo(p.x,-p.y)}ctx.fill();ctx.restore()}};
+            window.Tree=Tree;
+        })(window);
+
+        /* Navigation and Start Logic */
+        let clickCount = 0;
+        function moveButton() {
+            const btn = document.getElementById('no-btn');
+            const qText = document.getElementById('question-text');
+            qText.innerText = "Think again! 👀";
+            // Ensure button stays within the viewport
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - 20);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - 20);
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function showPage(id) {
+            $('.container').removeClass('active').hide();
+            if(id !== 'none') $('#'+id).addClass('active').fadeIn();
+            if (id === 'page-video') {
+                var audio = document.getElementById("myAudio");
+                var video = document.getElementById("final-video");
+                if (audio) {
+                    audio.pause();
+                }
+                if (video) {
+                    video.currentTime = 0;
+                    video.play().catch(function(e) { console.log("Video play failed: " + e); });
+                }
+            }
+        }
+
+        function openGifts() {
+            $("#text-box").fadeOut();
+            showPage('page-gifts');
+        }
+
+        function startEverything() {
+            var audio = document.getElementById("myAudio");
+            // Play audio if available, catch errors if file missing or blocked
+            audio.play().catch(function(e) { console.log("Audio play failed: " + e); });
+            showPage('none'); 
+            document.body.style.background = "#050505"; // Go dark for animation
+            $("#canvas").show();
+            runTreeAnimation();
+        }
+
+        // Stop background audio when video starts playing
+        (function () {
+            var video = document.getElementById("final-video");
+            if (video) {
+                video.addEventListener("play", function () {
+                    var audio = document.getElementById("myAudio");
+                    if (audio) {
+                        audio.pause();
+                    }
+                });
+            }
+        })();
+
+        function handleResize() {
+            const canvas = document.getElementById('canvas');
+            const scale = Math.min(window.innerWidth / 1100, window.innerHeight / 900);
+            canvas.style.transform = `scale(${scale})`;
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        function runTreeAnimation() {
+            var canvas = $('#canvas');
+            var width = canvas.width(), height = canvas.height();
+            var opts = {
+                seed: { x: width / 2 - 20, y: height / 2 + 150, color: "rgb(190, 26, 37)", scale: 2 },
+                branch: [[535, 680, 570, 250, 500, 200, 30, 100, [[540, 500, 455, 417, 340, 400, 13, 100, [[450, 435, 434, 430, 394, 395, 2, 40]]],[550, 445, 600, 356, 680, 345, 12, 100, [[578, 400, 648, 409, 661, 426, 3, 80]]],[539, 281, 537, 248, 534, 217, 3, 40],[546, 397, 413, 247, 328, 244, 9, 80, [[427, 286, 383, 253, 371, 205, 2, 40],[498, 345, 435, 315, 395, 330, 4, 60]]],[546, 357, 608, 252, 678, 221, 6, 100, [[590, 293, 646, 277, 648, 271, 2, 80]]]] ]]
+            };
+
+            var tree = new Tree(canvas[0], width, height, opts);
+            var seed = tree.seed;
+
+            var seedAnimate = Jscex.builders.async.Start(this, Jscex.builders.async.Delay(function () {
+                seed.draw();
+                return Jscex.builders.async.Loop(function () { return seed.canScale(); }, null, Jscex.builders.async.Delay(function () {
+                    seed.scale(0.95); return Jscex.builders.async.Bind(Jscex.Async.Task.create(function (t) { setTimeout(function(){t.complete("success")}, 10); }), function () { return Jscex.builders.async.Normal(); });
+                }), function () { return Jscex.builders.async.Normal(); });
+            }));
+
+            var growAnimate = Jscex.builders.async.Start(this, Jscex.builders.async.Delay(function () {
+                return Jscex.builders.async.Loop(function () { return tree.canGrow(); }, null, Jscex.builders.async.Delay(function () {
+                    tree.grow(); return Jscex.builders.async.Bind(Jscex.Async.Task.create(function (t) { setTimeout(function(){t.complete("success")}, 10); }), function () { return Jscex.builders.async.Normal(); });
+                }), function () { return Jscex.builders.async.Normal(); });
+            }));
+
+            var flowAnimate = Jscex.builders.async.Start(this, Jscex.builders.async.Delay(function () {
+                return Jscex.builders.async.Loop(function () { return tree.canFlower(); }, null, Jscex.builders.async.Delay(function () {
+                    tree.flower(2); return Jscex.builders.async.Bind(Jscex.Async.Task.create(function (t) { setTimeout(function(){t.complete("success")}, 10); }), function () { return Jscex.builders.async.Normal(); });
+                }), function () { return Jscex.builders.async.Normal(); });
+            }));
+
+            var runAsync = Jscex.builders.async.Start(this, Jscex.builders.async.Delay(function () {
+                return Jscex.builders.async.Bind(seedAnimate, function () {
+                    return Jscex.builders.async.Bind(growAnimate, function () {
+                        return Jscex.builders.async.Bind(flowAnimate, function () {
+                            $("#text-box").show();
+                            $("#code").show().typewriter();
+                            return Jscex.builders.async.Normal();
+                        });
+                    });
+                });
+            }));
+            runAsync.start();
+        }
+    </script>
+</body>
+</html>
